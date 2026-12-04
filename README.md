@@ -6,14 +6,14 @@ This entry offers a single-sentence excuse for turning up late to a meeting, bui
 [![rank](https://make.fun/badge/u-calm-fox-70-9340-funniest-late-excuse-one-sentence-8706476c/Houyuang/funniest-late-excuse-one-sentence/rank.svg)](https://make.fun/bounty/u-calm-fox-70-9340-funniest-late-excuse-one-sentence-8706476c)
 [![reward](https://make.fun/badge/u-calm-fox-70-9340-funniest-late-excuse-one-sentence-8706476c/Houyuang/funniest-late-excuse-one-sentence/reward.svg)](https://make.fun/bounty/u-calm-fox-70-9340-funniest-late-excuse-one-sentence-8706476c)
 
-## Running it
+## How to run
 
-From this directory, run:
+You need Node 22. From this directory, run:
 
 ```
-deno run --allow-read main.ts
+node main.ts
 ```
 
-That prints the excuse to stdout with nothing added.
+That is the whole interface: the excuse is printed to stdout exactly as stored, with nothing wrapped around it.
 
-The entry itself lives in `entry.txt` — `main.ts` simply reads that file and outputs its contents verbatim.
+The text itself lives in `entry.txt`. All `main.ts` does is locate that file next to itself, read it, and write its contents out verbatim — if the read fails, it reports the problem on stderr and exits with code 1.

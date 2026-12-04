@@ -1,29 +1,28 @@
-// Funniest late excuse — single-sentence entry printer.
-// Reads the excuse stored in entry.txt next to this file
-// and writes it to stdout exactly as-is.
+// Prints the one-sentence late excuse stored beside this file.
+//
+// The excuse text lives in entry.txt, in the same directory as this
+// program. Running this file emits that text to stdout untouched —
+// no banner, no decoration, nothing extra. Any failure to read the
+// file is reported on stderr and the process exits with code 1.
 
-import { dirname, fromFileUrl, join } from "jsr:@std/path@1";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-function entryPath(): string {
-  const here = dirname(fromFileUrl(import.meta.url));
-  return join(here, "entry.txt");
+// Resolve the directory that contains this script, wherever the
+// caller happens to be standing when they invoke it. Anchoring the
+// lookup to import.meta.url keeps entry.txt findable regardless of
+// the working directory the process was started from.
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const entryFile = join(scriptDir, "entry.txt");
+
+let excuse: string;
+try {
+  excuse = readFileSync(entryFile, "utf8");
+} catch (error) {
+  const reason = error instanceof Error ? error.message : String(error);
+  console.error(`main.ts: failed to read entry.txt — ${reason}`);
+  process.exit(1);
 }
 
-async function loadEntry(): Promise<string> {
-  return await Deno.readTextFile(entryPath());
-}
-
-async function main(): Promise<void> {
-  try {
-    const excuseText = await loadEntry();
-    await Deno.stdout.write(new TextEncoder().encode(excuseText));
-  } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err);
-    console.error(`main.ts: could not read entry.txt (${detail})`);
-    Deno.exit(1);
-  }
-}
-
-if (import.meta.main) {
-  await main();
-}
+process.stdout.write(excuse);
